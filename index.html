@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Twin: AI Farming Assistant</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode/minified/html5-qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <div class="widget farm-profile">
+            <h2>🌱 Mission Arivu Farm Profile</h2>
+            <p><strong>Farm Name:</strong> Kuttanad Paddy Farm</p>
+            <p><strong>Crop:</strong> Paddy Rice</p>
+            <p><strong>Soil Type:</strong> Alluvial</p>
+            <p><strong>Last Update:</strong> 19 Sept 2025, 1:20 PM</p>
+        </div>
+
+        <div class="widget passport">
+            <h2>✅ Dynamic Soil Passport (Blockchain-Verified)</h2>
+            <div class="passport-content">
+                <div class="qr-code">
+                    <div id="qrcode"></div>
+                    <p>Scan to Verify</p>
+                </div>
+                <div class="vitals">
+                    <h4>Key Vitals (as of 19 Sept 2025):</h4>
+                    <ul>
+                        <li><strong>pH Level:</strong> 6.8 (Optimal)</li>
+                        <li><strong>Organic Carbon:</strong> 0.9% (Good)</li>
+                        <li class="low-nutrient"><strong>Nitrogen (N):</strong> Low</li>
+                        <li><strong>Phosphorus (P):</strong> Medium</li>
+                        <li><strong>Potassium (K):</strong> Good</li>
+                    </ul>
+                    <select id="sampleData">
+                        <option value='{"Farmer":"Rajesh","Soil":"pH 6.5, N High, P Low"}'>Farmer 1</option>
+                        <option value='{"Farmer":"Meera","Soil":"pH 5.8, N Medium, P High"}'>Farmer 2</option>
+                        <option value='{"Farmer":"Suresh","Soil":"pH 7.0, Balanced"}'>Farmer 3</option>
+                    </select>
+                    <button onclick="generateQR()">Generate QR</button>
+                    <button class="history-btn">View Full History</button>
+                </div>
+            </div>
+
+            <div class="scanner">
+                <h3>📷 Scan Soil Passport</h3>
+                <div id="reader" style="width:250px; margin:auto;"></div>
+                <p><b>Scanned Data:</b> <span id="result">None</span></p>
+            </div>
+        </div>
+
+      <div class="widget farm-vitals" style="position: relative;">
+    <h2>🛰️ Live Farm Vitals (Hyper-Spectral)</h2>
+    <div class="loading-overlay" id="farmVitalsLoading" style="display: none; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.9); border-radius: 8px; justify-content: center; align-items: center; z-index: 10;">
+        <div style="text-align: center;">
+            <div class="spinner" style="width: 30px; height: 30px; border: 3px solid #f3f3f3; border-top: 3px solid #1a237e; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px;"></div>
+            <p>Analyzing hyperspectral data...</p>
+        </div>
+    </div>
+    
+    <div class="timeline-slider">
+        <label for="time">Crop Cycle:</label>
+        <span>July</span>
+        <input type="range" id="timeline" name="time" min="1" max="3" value="1">
+        <span>September</span>
+    </div>
+     <div class="spectral-analysis" style="margin-top: 20px; padding: 20px; background: #f8f9fa; border-radius: 8px; border: 1px solid #e9ecef;">
+        <button class="scan-button" onclick="runSpectralScan()" style="background: linear-gradient(45deg, #1a237e, #3949ab); color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: 500; transition: all 0.3s ease; margin-bottom: 15px;">🛰️ Run Hyperspectral Scan</button>
+        
+        <div class="spectral-metrics" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-bottom: 20px;">
+            <div class="metric" style="text-align: center; padding: 10px; background: white; border-radius: 6px; border: 1px solid #dee2e6;">
+                <div class="metric-value status-good" id="ndviValue" style="font-size: 1.4em; font-weight: bold; margin-bottom: 5px; color: #ffc107;">0.72</div>
+                <div class="metric-label" style="font-size: 0.8em; color: #6c757d;">NDVI Index</div>
+            </div>
+            <div class="metric" style="text-align: center; padding: 10px; background: white; border-radius: 6px; border: 1px solid #dee2e6;">
+                <div class="metric-value status-excellent" id="laiValue" style="font-size: 1.4em; font-weight: bold; margin-bottom: 5px; color: #28a745;">3.8</div>
+                <div class="metric-label" style="font-size: 0.8em; color: #6c757d;">LAI</div>
+            </div>
+            <div class="metric" style="text-align: center; padding: 10px; background: white; border-radius: 6px; border: 1px solid #dee2e6;">
+                <div class="metric-value status-good" id="chlorophyllValue" style="font-size: 1.4em; font-weight: bold; margin-bottom: 5px; color: #ffc107;">38.5</div>
+                <div class="metric-label" style="font-size: 0.8em; color: #6c757d;">Chlorophyll</div>
+            </div>
+            <div class="metric" style="text-align: center; padding: 10px; background: white; border-radius: 6px; border: 1px solid #dee2e6;">
+                <div class="metric-value status-poor" id="moistureValue" style="font-size: 1.4em; font-weight: bold; margin-bottom: 5px; color: #dc3545;">12.3</div>
+                <div class="metric-label" style="font-size: 0.8em; color: #6c757d;">Moisture %</div>
+            </div>
+        </div>
+
+        <div class="spectral-chart" style="background: white; padding: 15px; border-radius: 6px; margin-bottom: 15px;">
+            <canvas id="spectralChart" width="400" height="200"></canvas>
+        </div>
+
+        <div id="spectralAlerts">
+            <div class="analysis-status" style="padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 0.9em; background: #fff3cd; color: #856404; border: 1px solid #ffeaa7;">
+                <strong>⚠️ Moisture Stress:</strong> Canopy moisture 15% below optimal - consider irrigation
+            </div>
+            <div class="analysis-status" style="padding: 10px; border-radius: 6px; margin-bottom: 10px; font-size: 0.9em; background: #d4edda; color: #155724; border: 1px solid #c3e6cb;">
+                <strong>✅ Chlorophyll:</strong> Nitrogen levels adequate for current growth stage
+            </div>
+        </div>
+    </div>
+    
+    <div class="image-container">
+        <div class="image-box">
+        <img src="https://i.imgur.com/ScL0T3N.jpeg" alt="Visible Light Image of a farm">
+            <p>Visible Light Image</p>
+        </div>
+        <div class="image-box">
+        <img src="https://i.imgur.com/5O2fJgP.png" alt="Pre-Symptomatic Health Scan of a farm">
+            <p>Pre-Symptomatic Health Scan</p>
+        </div>
+    </div>
+</div>
+
+        <div class="widget alert-feed">
+            <h2>🔔 Proactive Alert Feed (In-App)</h2>
+            <div class="alerts" id="alerts-container">
+                <div class="alert yellow">
+                    <b>Reminders & Alerts</b><br>
+                    • Upcoming crop operation: Apply top-dressing fertilizer in 3 days.<br>
+                    • Govt scheme deadline: PM-Kisan application closes on 25 Sept.<br>
+                    • Market trend: Wheat prices expected to rise next week.
+                </div>
+
+            </div>
+            <button id="simulateAlertBtn">⚡ Simulate New Alert</button>
+        </div>
+
+        <div class="widget action-hub">
+            <h2>🎤 Report a New Problem</h2>
+            <input type="file" id="imageUploadInput" accept="image/*" style="display: none;">
+            <div class="action-buttons">
+                <button id="uploadImageBtn">📷 Upload Image</button>
+                <button id="recordVoiceBtn">🎙️ Record Voice</button>
+                <button id="typeTextBtn">⌨️ Type Text</button>
+            </div>
+        </div>
+        
+
+        <div class="widget market-hub">
+            <h2>📈 AI-Powered Market Hub</h2>
+            <div class="market-info">
+                <p><strong>Predicted Harvest:</strong> Mid-October 2025</p>
+                <p><strong>Estimated Yield:</strong> 2.5 Tonnes</p>
+            </div>
+            <h3>Live Market Connections</h3>
+            <div class="buyers">
+                <div class="buyer">
+                    <span>Local Co-op</span>
+                    <div class="price-info">
+                        <strong>₹2,950 / quintal</strong>
+                        <span class="verified-badge">✅ Verified Healthy Soil</span>
+                    </div>
+                </div>
+                <div class="buyer">
+                    <span>Rice Mill Inc.</span>
+                    <strong>₹2,835 / quintal</strong>
+                </div>
+            </div>
+            <button class="connect-btn">Connect with Buyer</button>
+        </div>
+
+        <div class="widget community-hub">
+            <h2>🛡️ Community Protection Hub (SMS Alerts)</h2>
+            <p>Extend protection to all farmers in the area, even those without the app, by sending an SMS alert.</p>
+            <button id="sendSmsBtn">Simulate Community Alert & Send SMS</button>
+            <div id="sms-status" class="sms-status-message"></div>
+        </div>
+
+    </div>
+    <div id="input-modal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <h2 id="modal-title">Report a Problem</h2>
+        <p id="modal-subtitle">Describe the issue in your own words.</p>
+        <textarea id="modal-textarea" rows="4" placeholder="e.g., 'എന്റെ വാഴയുടെ ഇലകൾ മഞ്ഞളിക്കുന്നു' (My banana plant's leaves are turning yellow)"></textarea>
+        <div class="modal-actions">
+            <button id="modal-close-btn" class="modal-btn-secondary">Cancel</button>
+            <button id="modal-submit-btn" class="modal-btn-primary">Submit Analysis</button>
+        </div>
+    </div>
+</div>
+    <script src="script.js"></script>
+</body>
+</html>

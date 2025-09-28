@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.pyc
+*.pkl
+*.h5
+*.pt
+*.onnx
+*.db
+*.sqlite
+node_modules/
+.DS_Store
+
